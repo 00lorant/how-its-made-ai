@@ -1,19 +1,18 @@
-
-from flask import Flask, request, jsonify
+from flask import Flask, request, jsonify, send_from_directory
 from flask_cors import CORS
 import uuid
 import time
+import os
 
 app = Flask(__name__)
 CORS(app)
 
+BASE_DIR = os.path.dirname(os.path.abspath(__file__))
+
+
 @app.route("/", methods=["GET"])
 def home():
-    return jsonify({
-        "app": "How It's Made AI",
-        "status": "online",
-        "message": "AI video generator backend is running"
-    })
+    return send_from_directory(BASE_DIR, "index.html")
 
 
 @app.route("/api/generate", methods=["POST"])
@@ -73,8 +72,6 @@ def health():
 
 
 if __name__ == "__main__":
-    import os
-
     port = int(os.environ.get("PORT", 10000))
 
     app.run(
