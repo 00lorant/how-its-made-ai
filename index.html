@@ -309,16 +309,49 @@
       document.getElementById("topic").value = value;
     }
 
-    function generateVideo() {
-      const topic = document.getElementById("topic").value.trim();
+    async function generateVideo() {
+    const topic = document.getElementById("topic").value.trim();
 
-      if (!topic) {
+    if (!topic) {
         alert("Please enter a topic first.");
         return;
-      }
-
-      alert("The video generation system will be connected in a future development step.");
     }
+
+    const button = document.querySelector("button[onclick='generateVideo()']");
+
+    button.disabled = true;
+    button.textContent = "Creating video plan...";
+
+    try {
+        const response = await fetch("/api/generate", {
+            method: "POST",
+            headers: {
+                "Content-Type": "application/json"
+            },
+            body: JSON.stringify({ topic: topic })
+        });
+
+        const result = await response.json();
+
+        if (!response.ok || !result.success) {
+            throw new Error(result.error || "Something went wrong.");
+        }
+
+        alert(
+            "Video plan created successfully!\n\n" +
+            "Topic: " + result.video.topic +
+            "\nDuration: " + result.video.duration + " seconds" +
+            "\nFormat: " + result.video.format +
+            "\nStyle: " + result.video.visual_style
+        );
+
+    } catch (error) {
+        alert("Error: " + error.message);
+    } finally {
+        button.disabled = false;
+        button.textContent = "Generate Video";
+    }
+}
   </script>
 
 </body>
