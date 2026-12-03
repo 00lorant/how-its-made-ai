@@ -15,6 +15,65 @@ def home():
     return send_from_directory(BASE_DIR, "index.html")
 
 
+def create_scene_plan(topic):
+    stages = [
+        {
+            "title": "Raw Materials",
+            "visual": f"Realistic close-up footage showing the raw materials used to make {topic}.",
+            "action": "Show where the materials come from and how they are collected.",
+            "camera": "Cinematic close-up and wide establishing shots."
+        },
+        {
+            "title": "Preparation",
+            "visual": f"Industrial workers and machinery preparing materials for {topic}.",
+            "action": "Show the materials being cleaned, sorted, and prepared.",
+            "camera": "Detailed machinery shots and tracking footage."
+        },
+        {
+            "title": "Processing",
+            "visual": f"Modern factory machinery processing materials used to create {topic}.",
+            "action": "Show the main transformation and manufacturing stages.",
+            "camera": "Dynamic factory footage with multiple angles."
+        },
+        {
+            "title": "Manufacturing",
+            "visual": f"A realistic production line manufacturing {topic}.",
+            "action": "Show the product taking shape on an industrial production line.",
+            "camera": "Wide shots and close-ups of moving machinery."
+        },
+        {
+            "title": "Quality Control",
+            "visual": f"Factory workers and automated machines inspecting {topic}.",
+            "action": "Show inspections and quality checks.",
+            "camera": "Close-up inspection shots."
+        },
+        {
+            "title": "Packaging",
+            "visual": f"Automated packaging machines preparing finished {topic} products.",
+            "action": "Show products being packaged, labeled, and prepared for shipment.",
+            "camera": "Tracking shots following products along conveyor belts."
+        }
+    ]
+
+    scenes = []
+
+    for index, stage in enumerate(stages):
+        scenes.append({
+            "scene_number": index + 1,
+            "duration_seconds": 10,
+            "title": stage["title"],
+            "visual_description": stage["visual"],
+            "action": stage["action"],
+            "camera_direction": stage["camera"],
+            "narration": (
+                f"Now let's look at {stage['title'].lower()} "
+                f"as part of the process of making {topic}."
+            )
+        })
+
+    return scenes
+
+
 @app.route("/api/generate", methods=["POST"])
 def generate():
     data = request.get_json(silent=True) or {}
@@ -35,6 +94,8 @@ def generate():
 
     job_id = str(uuid.uuid4())
 
+    scenes = create_scene_plan(topic)
+
     video_plan = {
         "id": job_id,
         "topic": topic,
@@ -42,13 +103,14 @@ def generate():
         "format": "9:16",
         "visual_style": "realistic",
         "status": "plan_created",
-        "scenes": [],
+        "total_scenes": len(scenes),
+        "scenes": scenes,
         "created_at": int(time.time())
     }
 
     return jsonify({
         "success": True,
-        "message": "Video plan created successfully.",
+        "message": "Video scene plan created successfully.",
         "video": video_plan
     })
 
@@ -59,7 +121,7 @@ def status(job_id):
         "success": True,
         "job_id": job_id,
         "status": "plan_created",
-        "message": "Video plan is ready."
+        "message": "Scene plan is ready."
     })
 
 
