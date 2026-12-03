@@ -313,7 +313,7 @@
       document.getElementById("topic").value = value;
     }
 
-    async function generateVideo() {
+   async function generateVideo() {
     const topic = document.getElementById("topic").value.trim();
 
     if (!topic) {
@@ -321,10 +321,14 @@
         return;
     }
 
-    const button = document.querySelector("button[onclick='generateVideo()']");
+    const button = document.getElementById("generateBtn");
+    const results = document.getElementById("results");
+    const sceneList = document.getElementById("sceneList");
 
     button.disabled = true;
     button.textContent = "Creating video plan...";
+    results.style.display = "none";
+    sceneList.innerHTML = "";
 
     try {
         const response = await fetch("/api/generate", {
@@ -341,13 +345,72 @@
             throw new Error(result.error || "Something went wrong.");
         }
 
-        alert(
-            "Video plan created successfully!\n\n" +
-            "Topic: " + result.video.topic +
-            "\nDuration: " + result.video.duration + " seconds" +
-            "\nFormat: " + result.video.format +
-            "\nStyle: " + result.video.visual_style
-        );
+        const scenes = result.video.scenes || [];
+
+        if (scenes.length === 0) {
+            throw new Error("No scenes were returned.");
+        }
+
+        scenes.forEach((scene) => {
+            const card = document.createElement("div");
+            card.style.cssText = `
+                background: #191e2d;
+                border: 1px solid #393354;
+                border-radius: 12px;
+                padding: 16px;
+                margin-bottom: 14px;
+                text-align: left;
+            `;
+
+            const title = document.createElement("h3");
+            title.textContent = `Scene ${scene.scene_number}: ${scene.title}`;
+            title.style.marginBottom = "10px";
+
+            const duration = document.createElement("p");
+            duration.textContent = `Duration: ${scene.duration} seconds`;
+            duration.style.cssText = "color:#b9aaff; margin-bottom:10px;";
+
+            const visual = document.createElement("p");
+            visual.textContent = `Visual: ${scene.visual_description}`;
+            visual.style.cssText = "color:#c5c9d6; margin-bottom:8px;";
+
+            const action = document.createElement("p");
+            action.textContent = `Action: ${scene.action}`;
+            action.style.cssText = "color:#c5c9d6; margin-bottom:8px;";
+
+            const camera = document.createElement("p");
+            camera.textContent = `Camera: ${scene.camera_direction}`;
+            camera.style.cssText = "color:#c5c9d6; margin-bottom:8px;";
+
+            const narration = document.createElement("p");
+            narration.textContent = `Voiceover: ${scene.narration}`;
+            narration.style.cssText = "color:#ffffff; margin-top:12px;";
+
+            card.append(
+                title,
+                duration,
+                visual,
+                action,
+                camera,
+                narration
+            );
+
+            sceneList.appendChild(card);
+        });
+
+        results.style.display = "block";
+        results.scrollIntoView({
+            behavior: "smooth",
+            block: "start"
+        });
+
+    } catch (error) {
+        alert("Error: " + error.message);
+    } finally {
+        button.disabled = false;
+        button.textContent = "✦ Generate my video";
+    }
+}
 
     } catch (error) {
         alert("Error: " + error.message);
