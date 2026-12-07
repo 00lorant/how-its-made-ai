@@ -83,10 +83,9 @@ def create_scene_plan(topic):
             "action": action,
             "camera_direction": camera,
             
-            "narration": (
-                f"{action} "
-                f"This is an important step in making {topic}."
-            )
+         
+            "narration": action
+
 
         })
 
