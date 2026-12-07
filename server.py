@@ -82,10 +82,12 @@ def create_scene_plan(topic):
             "visual_description": visual,
             "action": action,
             "camera_direction": camera,
+            
             "narration": (
-                f"Next, let's look at {title.lower()} "
-                f"in the process of making {topic}."
+                f"{action} "
+                f"This is an important step in making {topic}."
             )
+
         })
 
     return scenes
