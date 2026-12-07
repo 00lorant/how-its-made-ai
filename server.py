@@ -1,3 +1,4 @@
+
 from flask import Flask, request, jsonify, send_from_directory
 from flask_cors import CORS
 import uuid
@@ -15,17 +16,16 @@ def home():
     return send_from_directory(BASE_DIR, "index.html")
 
 
-    
 def create_scene_plan(topic):
     normalized = topic.lower()
 
-    if "potato chip" in normalized or "potato chips" in normalized or normalized == "chips":
+    if "potato chip" in normalized or normalized == "chips":
         stages = [
-            ("Potato Selection", "Fresh potatoes arriving at a food factory.", "Workers inspect and sort the potatoes.", "Wide factory shot followed by close-ups."),
+            ("Potato Selection", "Fresh potatoes arriving at a food factory.", "Workers inspect and sort the potatoes.", "Wide factory shots and close-ups."),
             ("Washing", "Potatoes moving through industrial washing machines.", "Machines wash away dirt and prepare the potatoes.", "Close-up tracking shots."),
             ("Slicing", "Clean potatoes passing through precision slicing machines.", "Machines cut potatoes into thin, even slices.", "Detailed slow-motion close-ups."),
-            ("Frying", "Potato slices moving through large industrial fryers.", "The slices are cooked until crisp and golden.", "Tracking shots along the fryer."),
-            ("Seasoning", "Freshly cooked chips moving through rotating seasoning drums.", "Seasoning is distributed across the chips.", "Close-ups of the rotating equipment."),
+            ("Frying", "Potato slices moving through industrial fryers.", "The slices are cooked until crisp and golden.", "Tracking shots along the fryer."),
+            ("Seasoning", "Fresh chips moving through rotating seasoning drums.", "Seasoning is distributed across the chips.", "Close-ups of rotating equipment."),
             ("Packaging", "Finished potato chips being weighed and sealed in bags.", "Machines package the chips for distribution.", "Follow the bags along the conveyor belt.")
         ]
 
@@ -90,68 +90,10 @@ def create_scene_plan(topic):
 
     return scenes
 
-    stages = [
-        {
-            "title": "Raw Materials",
-            "visual": f"Realistic close-up footage showing the raw materials used to make {topic}.",
-            "action": "Show where the materials come from and how they are collected.",
-            "camera": "Cinematic close-up and wide establishing shots."
-        },
-        {
-            "title": "Preparation",
-            "visual": f"Industrial workers and machinery preparing materials for {topic}.",
-            "action": "Show the materials being cleaned, sorted, and prepared.",
-            "camera": "Detailed machinery shots and tracking footage."
-        },
-        {
-            "title": "Processing",
-            "visual": f"Modern factory machinery processing materials used to create {topic}.",
-            "action": "Show the main transformation and manufacturing stages.",
-            "camera": "Dynamic factory footage with multiple angles."
-        },
-        {
-            "title": "Manufacturing",
-            "visual": f"A realistic production line manufacturing {topic}.",
-            "action": "Show the product taking shape on an industrial production line.",
-            "camera": "Wide shots and close-ups of moving machinery."
-        },
-        {
-            "title": "Quality Control",
-            "visual": f"Factory workers and automated machines inspecting {topic}.",
-            "action": "Show inspections and quality checks.",
-            "camera": "Close-up inspection shots."
-        },
-        {
-            "title": "Packaging",
-            "visual": f"Automated packaging machines preparing finished {topic} products.",
-            "action": "Show products being packaged, labeled, and prepared for shipment.",
-            "camera": "Tracking shots following products along conveyor belts."
-        }
-    ]
-
-    scenes = []
-
-    for index, stage in enumerate(stages):
-        scenes.append({
-            "scene_number": index + 1,
-            "duration_seconds": 10,
-            "title": stage["title"],
-            "visual_description": stage["visual"],
-            "action": stage["action"],
-            "camera_direction": stage["camera"],
-            "narration": (
-                f"Now let's look at {stage['title'].lower()} "
-                f"as part of the process of making {topic}."
-            )
-        })
-
-    return scenes
-
 
 @app.route("/api/generate", methods=["POST"])
 def generate():
     data = request.get_json(silent=True) or {}
-
     topic = data.get("topic", "").strip()
 
     if not topic:
@@ -167,7 +109,6 @@ def generate():
         }), 400
 
     job_id = str(uuid.uuid4())
-
     scenes = create_scene_plan(topic)
 
     video_plan = {
